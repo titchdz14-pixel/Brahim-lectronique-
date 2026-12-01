@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brahim électronique – Calculateurs moteur</title>
+<style id="css">
+:root{--bg:#f5f6f8;--card:#fff;--tx:#14181f;--mut:#5d6674;--bd:#dfe3ea;--ac:#e8590c;--ac2:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2b3441;--ac:#ff7a2f;--ac2:#14181f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1318;--card:#1a2029;--tx:#eef1f5;--mut:#98a2b3;--bd:#2b3441;--ac:#ff7a2f;--ac2:#14181f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 14px;display:flex;align-items:center;gap:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.3px;cursor:pointer;flex:1}
+.logo b{color:var(--ac)}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--ac);color:var(--ac2);border:0;border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer}
+.btn.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+main{max-width:960px;margin:0 auto;padding:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar input{flex:1;min-width:160px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.pic{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic svg{width:80%}
+.cd{padding:8px 10px}
+.cd b{display:block}
+.mut{color:var(--mut);font-size:13px}
+.bk{cursor:pointer}
+h2{margin:18px 0 8px;font-size:17px}
+.part{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px}
+.price{font-weight:800;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mut)}
+.up{position:absolute;right:6px;bottom:6px;font-size:12px;padding:4px 8px}
+#cart{position:fixed;right:0;top:0;bottom:0;width:min(380px,100%);background:var(--card);border-left:1px solid var(--bd);z-index:20;transform:translateX(100%);transition:transform .2s;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));overflow:auto}
+#cart.open{transform:none}
+#cart input{width:100%;padding:9px;margin:4px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.adm{background:var(--card);border:1px dashed var(--ac);border-radius:12px;padding:12px;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.adm input,.adm select{padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);min-width:0}
+.adm .btn{grid-column:1/-1}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:18px}
+.lg{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:800;object-fit:contain;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+img.lg{background:#fff;padding:3px;border:1px solid var(--bd)}
+.lgp{background:#fff}.lgp svg{width:auto;height:78%}.lgp img{object-fit:contain;padding:8px}.lg svg{width:78%;height:78%}
+.up,.ao{display:none}body.own .up,body.own .ao{display:inline-block}
+#cur{display:none}body.own #cur{display:block}
+</style>
+</head>
+<body><template id="shell">
+<header>
+  <div class="logo" onclick="go(null)">⚡ Brahim <b>électronique</b></div>
+  <button class="btn o" id="admB" style="display:none" onclick="toggleAdm()">Gestion</button>
+  <button class="btn" onclick="openCart()">Ma commande (<span id="cn">0</span>)</button>
+</header>
+<main>
+  <div class="bar">
+    <input id="q" placeholder="Rechercher un calculateur, une référence, un modèle…" oninput="render()">
+    <select id="cur" onchange="setCur()" title="Devise"><option>€</option><option>DA</option><option>MAD</option><option>TND</option></select>
+  </div>
+  <div id="adm"></div>
+  <div id="view"><p class="mut">Chargement… Si ce message reste affiché, JavaScript est bloqué : ouvrez le lien dans Safari ou Chrome.</p></div>
+</main>
+<aside id="cart"></aside></template>
+<script type="application/json" id="data">{}</script>
+<script id="app">
+document.body.insertBefore(document.getElementById("shell").content.cloneNode(true),document.body.firstChild);
+window.onerror=function(m,u,l){var v=document.getElementById("view");if(v)v.innerHTML='<p style="color:#d00">Erreur : '+m+' (ligne '+l+')</p>';};
+var BR={
+"Renault":["#e8c400",["Clio IV","Mégane III","Kangoo","Captur"]],
+"Peugeot":["#1d4ed8",["208","308","508","Partner"]],
+"Citroën":["#c1121f",["C3","C4","Berlingo","Jumpy"]],
+"Dacia":["#4b5563",["Logan","Sandero","Duster","Dokker"]],
+"Volkswagen":["#0b3d91",["Golf 7","Polo","Passat","Tiguan"]],
+"Audi":["#6b7280",["A3","A4","A6","Q5"]],
+"BMW":["#0369a1",["Série 1","Série 3","Série 5","X3"]],
+"Mercedes-Benz":["#475569",["Classe A","Classe C","Classe E","Sprinter"]],
+"Toyota":["#dc2626",["Yaris","Corolla","Hilux","Land Cruiser"]],
+"Ford":["#1e40af",["Fiesta","Focus","Transit","Ranger"]],
+"Opel":["#ca8a04",["Corsa","Astra","Insignia","Mokka"]],
+"Fiat":["#b91c1c",["Punto","500","Doblò","Ducato"]],
+"Hyundai":["#0e7490",["i10","i20","Tucson","Accent"]],
+"Kia":["#be123c",["Picanto","Rio","Sportage","Ceed"]],
+"Nissan":["#7f1d1d",["Micra","Qashqai","Juke","Navara"]],
+"Seat":["#b45309",["Ibiza","León","Ateca","Arona"]],
+"Škoda":["#15803d",["Fabia","Octavia","Superb","Kodiaq"]],
+"Volvo":["#1e3a8a",["V40","S60","XC60","XC90"]]
+};
+var TYPES=["Bosch EDC16C3","Bosch EDC17C60","Siemens SID 807","Delphi DCM 3.5","Continental SID 208","Bosch ME7.4","Marelli MJD 8F3","Bosch MED17"];
+var DEF=[];var n=0;
+Object.keys(BR).forEach(function(b){BR[b][1].forEach(function(m,i){n++;DEF.push({id:"d"+n,brand:b,model:m,type:TYPES[(n+i)%TYPES.length],price:180+((n*37)%260),stock:1+(n%6)});});});
+var S={brand:null,cart:[],cur:"€",extra:[],photos:{},adm:false,xb:[],xm:[]};
+try{var sv=JSON.parse(localStorage.getItem("brahim")||"null");if(sv){S.cart=sv.cart||[];S.old=sv;}}catch(e){}
+var DATA={};try{DATA=JSON.parse(document.getElementById("data").textContent)||{};}catch(e){}
+try{var dr=JSON.parse(localStorage.getItem("brahim-draft")||"null");if(dr&&location.hash==="#admin")DATA=dr;}catch(e){}
+S.cur=DATA.cur||"€";S.extra=DATA.extra||[];S.photos=DATA.photos||{};S.xb=DATA.xb||[];S.xm=DATA.xm||[];S.phone=DATA.phone||"";
+function applyX(){S.xb.forEach(function(b){if(!BR[b.name])BR[b.name]=[b.color,[]];});S.xm.forEach(function(m){if(BR[m.brand]&&BR[m.brand][1].indexOf(m.model)<0)BR[m.brand][1].push(m.model);});}
+applyX();
+var OWN=false;
+function msg(t){var a=document.getElementById("admB");if(a)a.textContent=t;}
+function snap(){return {cur:S.cur,extra:S.extra,photos:S.photos,xb:S.xb,xm:S.xm,phone:S.phone||""};}
+function pub(){if(!OWN)return;try{localStorage.setItem("brahim-draft",JSON.stringify(snap()));msg("Gestion ✓");setTimeout(function(){msg("Gestion");},1500);}catch(e){msg("Mémoire pleine");}}
+function exportSite(){var h='<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>Brahim électronique – Calculateurs moteur</title>\n<style id="css">'+document.getElementById("css").textContent+'</style>\n</head>\n<body><template id="shell">'+document.getElementById("shell").innerHTML+'</template>\n<scr'+'ipt type="application/json" id="data">'+JSON.stringify(snap()).replace(/</g,"\\u003c")+'</scr'+'ipt>\n<scr'+'ipt id="app">'+document.getElementById("app").textContent+'</scr'+'ipt>\n</body>\n</html>';var bl=new Blob([h],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="index.html";document.body.appendChild(a);a.click();a.remove();}
+if(location.hash==="#admin"){OWN=true;S.owner=true;document.body.classList.add("own");document.getElementById("admB").style.display="";}
+function save(){try{localStorage.setItem("brahim",JSON.stringify({cart:S.cart}));}catch(e){}}
+function parts(){return DEF.concat(S.extra);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function car(c){return '<svg viewBox="0 0 200 100"><path d="M12 72 L22 54 Q34 42 60 40 L88 28 Q120 22 146 38 L176 46 Q192 52 192 68 L192 74 L12 74Z" fill="'+c+'"/><path d="M66 42 L90 32 Q112 28 132 40Z" fill="#cfe8ff" opacity=".85"/><circle cx="55" cy="76" r="13" fill="#111"/><circle cx="55" cy="76" r="5" fill="#aaa"/><circle cx="150" cy="76" r="13" fill="#111"/><circle cx="150" cy="76" r="5" fill="#aaa"/></svg>';}
+function pic(b,m){var k=b+"|"+m,c=BR[b][0];var p=S.photos[k];return '<div class="pic">'+(p?'<img alt="'+esc(b+" "+m)+'" src="'+p+'">':car(c))+'<label class="btn o up" style="background:var(--card)">📷<input type="file" accept="image/*" hidden onchange="upl(this,\''+esc(b)+'\',\''+esc(m)+'\')"></label></div>';}
+var EM={
+"Mercedes-Benz":'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#555" stroke-width="5"/><path d="M50 50V9M50 50L14 71M50 50L86 71" stroke="#555" stroke-width="5" fill="none"/></svg>',
+"Audi":'<svg viewBox="0 0 100 50"><g fill="none" stroke="#333" stroke-width="3.5"><circle cx="20" cy="25" r="16"/><circle cx="40" cy="25" r="16"/><circle cx="60" cy="25" r="16"/><circle cx="80" cy="25" r="16"/></g></svg>',
+"BMW":'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#222" stroke-width="6"/><path d="M50 50V12A38 38 0 0 0 12 50Z M50 50V88A38 38 0 0 0 88 50Z" fill="#1c69d4"/></svg>',
+"Citroën":'<svg viewBox="0 0 100 100"><g fill="none" stroke="#c1121f" stroke-width="9"><path d="M20 46L50 20L80 46"/><path d="M20 76L50 50L80 76"/></g></svg>',
+"Renault":'<svg viewBox="0 0 100 100"><g fill="none" stroke="#222" stroke-width="7" stroke-linejoin="round"><path d="M50 6L90 50L50 94L10 50Z"/><path d="M50 30L70 50L50 70L30 50Z"/></g></svg>',
+"Volkswagen":'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#0b3d91"/><text x="50" y="64" font-size="40" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">VW</text></svg>',
+"Opel":'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#222" stroke-width="7"/><path d="M6 54L40 46L60 54L94 46" fill="none" stroke="#222" stroke-width="7"/></svg>',
+"Volvo":'<svg viewBox="0 0 100 100"><g fill="none" stroke="#1e3a8a" stroke-width="7"><circle cx="46" cy="56" r="30"/><path d="M68 34L90 12M72 12H90V30"/></g></svg>',
+"Toyota":'<svg viewBox="0 0 100 100"><g fill="none" stroke="#c00" stroke-width="5"><ellipse cx="50" cy="50" rx="44" ry="30"/><ellipse cx="50" cy="50" rx="14" ry="28"/><ellipse cx="50" cy="38" rx="26" ry="11"/></g></svg>',
+"Hyundai":'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="44" ry="30" fill="none" stroke="#002c5f" stroke-width="6"/><text x="50" y="62" font-size="38" font-style="italic" font-weight="800" text-anchor="middle" fill="#002c5f" font-family="Arial,sans-serif">H</text></svg>',
+"Ford":'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="46" ry="30" fill="#1e40af"/><text x="50" y="60" font-size="28" font-style="italic" font-weight="800" text-anchor="middle" fill="#fff" font-family="Georgia,serif">Ford</text></svg>'};
+function emblem(b){return EM[b]||'<svg viewBox="0 0 200 100"><text x="100" y="58" text-anchor="middle" font-weight="800" font-family="Arial,sans-serif" font-size="'+Math.min(40,Math.floor(190/(b.length*.62)))+'" fill="'+BR[b][0]+'">'+esc(b.toUpperCase())+'</text></svg>';}
+function bpic(b){var p=S.photos["logo|"+b];return '<div class="pic lgp">'+(p?'<img alt="'+esc(b)+'" src="'+p+'">':emblem(b))+'<label class="btn o up" style="background:var(--card)" onclick="event.stopPropagation()">Logo<input type="file" accept="image/*" hidden onchange="upl(this,\'logo\',\''+esc(b)+'\')"></label></div>';}
+function logo(b,z){var p=S.photos["logo|"+b];if(!p&&EM[b])return '<span class="lg" style="width:'+z+'px;height:'+z+'px;background:#fff;border:1px solid var(--bd)">'+EM[b]+'</span>';return p?'<img class="lg" alt="'+esc(b)+'" style="width:'+z+'px;height:'+z+'px" src="'+p+'">':'<span class="lg" style="width:'+z+'px;height:'+z+'px;font-size:'+Math.round(z/2.6)+'px;background:'+BR[b][0]+'">'+esc(b.slice(0,2).toUpperCase())+'</span>';}
+function upl(inp,b,m){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var w=Math.min(b==="logo"?160:520,im.width),h=im.height*w/im.width,cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);S.photos[b+"|"+m]=(b==="logo"?cv.toDataURL("image/png"):cv.toDataURL("image/jpeg",.7));pub();render();};im.src=r.result;};r.readAsDataURL(f);}
+function go(b){S.brand=b;document.getElementById("q").value="";render();window.scrollTo(0,0);}
+function fmt(v){return v.toLocaleString("fr-FR")+" "+S.cur;}
+function setCur(){S.cur=document.getElementById("cur").value;pub();render();renderCart();}
+function partH(p){return '<div class="part"><div><b>Calculateur moteur '+esc(p.brand)+' '+esc(p.model)+'</b><div class="mut">'+esc(p.type)+' · <span class="tag">'+(p.stock>0?p.stock+' en stock':'Sur commande')+'</span></div></div><div style="text-align:right"><div class="price">'+fmt(p.price)+'</div><button class="btn" style="margin-top:4px" onclick="add(\''+p.id+'\')">Commander</button></div></div>';}
+function render(){
+  document.getElementById("cur").value=S.cur;
+  var q=document.getElementById("q").value.trim().toLowerCase(),h="";
+  var list=parts();
+  if(q){list=list.filter(function(p){return (p.brand+" "+p.model+" "+p.type).toLowerCase().indexOf(q)>-1;});h='<h2>'+list.length+' résultat(s)</h2>'+(list.map(partH).join("")||'<p class="mut">Aucun calculateur trouvé.</p>');}
+  else if(S.brand){var b=S.brand;h='<button class="btn o" onclick="go(null)">← Toutes les marques</button><h2 style="display:flex;align-items:center;gap:10px">'+logo(b,44)+'<span>'+esc(b)+' – modèles</span><label class="btn o ao" style="font-size:12px;padding:4px 8px">Logo<input type="file" accept="image/*" hidden onchange="upl(this,\'logo\',\''+esc(b)+'\')"></label></h2><div class="grid">'+BR[b][1].map(function(m){return '<div class="card">'+pic(b,m)+'<div class="cd"><b>'+esc(m)+'</b></div></div>';}).join("")+'</div><h2>2. Calculateurs moteur '+esc(b)+' – appuyez sur Commander</h2>'+list.filter(function(p){return p.brand===b;}).map(partH).join("");}
+  else{h='<h2>1. Choisissez la marque de votre voiture</h2><div class="grid">'+Object.keys(BR).map(function(b){var cnt=list.filter(function(p){return p.brand===b;}).length;return '<div class="card bk" onclick="go(\''+esc(b)+'\')">'+bpic(b)+'<div class="cd">'+'<div><b>'+esc(b)+'</b><span class="mut">'+cnt+' calculateurs</span></div></div></div>';}).join("")+'</div>';}
+  document.getElementById("view").innerHTML=h;
+  document.getElementById("cn").textContent=S.cart.reduce(function(a,c){return a+c.q;},0);
+}
+function add(id){var c=S.cart.find(function(x){return x.id===id;});if(c)c.q++;else S.cart.push({id:id,q:1});save();render();renderCart();openCart();}
+function chg(id,d){var c=S.cart.find(function(x){return x.id===id;});c.q+=d;if(c.q<1)S.cart=S.cart.filter(function(x){return x.id!==id;});save();render();renderCart();}
+function openCart(){document.getElementById("cart").classList.add("open");renderCart();}
+function closeCart(){document.getElementById("cart").classList.remove("open");}
+function total(){return S.cart.reduce(function(a,c){var p=parts().find(function(x){return x.id===c.id;});return a+(p?p.price*c.q:0);},0);}
+function renderCart(){
+  var rows=S.cart.map(function(c){var p=parts().find(function(x){return x.id===c.id;});if(!p)return"";return '<div class="row"><div><b>'+esc(p.brand+" "+p.model)+'</b><div class="mut">'+esc(p.type)+' · '+fmt(p.price)+'</div></div><div><button class="btn o" onclick="chg(\''+c.id+'\',-1)">−</button> '+c.q+' <button class="btn o" onclick="chg(\''+c.id+'\',1)">+</button></div></div>';}).join("");
+  document.getElementById("cart").innerHTML='<div class="row"><b style="font-size:17px">Votre commande</b><button class="x" onclick="closeCart()">✕</button></div>'+(rows||'<p class="mut">Aucune pièce choisie.</p>')+'<h2>Total : '+fmt(total())+'</h2><input id="cn1" placeholder="Nom du client"><input id="cn2" placeholder="Téléphone"><input id="cn3" placeholder="Véhicule (marque, modèle, année, VIN)"><button class="btn" style="width:100%;margin-top:8px" onclick="order()">Copier la commande</button>'+(S.phone?'<button class="btn" style="width:100%;margin-top:8px;background:#25a244" onclick="wa()">Envoyer par WhatsApp</button>':'')+'<p class="mut" id="ok"></p>';
+}
+var LT="";function wa(){order();if(S.phone&&LT)window.open("https://wa.me/"+S.phone+"?text="+encodeURIComponent(LT),"_blank");}
+function setPh(){S.phone=document.getElementById("ph").value.replace(/\D/g,"");pub();renderCart();}
+function order(){
+  if(!S.cart.length)return;if(!document.getElementById("cn1").value.trim()||!document.getElementById("cn2").value.trim()){LT="";document.getElementById("ok").textContent="Indiquez votre nom et votre téléphone.";return;}
+  var t="Commande – Brahim électronique\nClient : "+document.getElementById("cn1").value+"\nTél : "+document.getElementById("cn2").value+"\nVéhicule : "+document.getElementById("cn3").value+"\n\n";
+  S.cart.forEach(function(c){var p=parts().find(function(x){return x.id===c.id;});if(p)t+=c.q+" × Calculateur "+p.brand+" "+p.model+" ("+p.type+") – "+fmt(p.price*c.q)+"\n";});
+  t+="\nTotal : "+fmt(total());
+  LT=t;var ok=document.getElementById("ok");
+  try{navigator.clipboard.writeText(t).then(function(){ok.textContent="Commande copiée. Envoyez-la par message ou WhatsApp.";},function(){ok.textContent=t;});}catch(e){ok.textContent=t;}
+}
+function toggleAdm(){S.adm=!S.adm;admR();}
+function admR(){var a=document.getElementById("adm");
+  if(!S.adm){a.innerHTML="";return;}
+  a.innerHTML='<div class="adm"><select id="ab">'+Object.keys(BR).map(function(b){return '<option>'+esc(b)+'</option>';}).join("")+'</select><input id="am" placeholder="Modèle"><input id="at" placeholder="Référence ECU"><input id="ap" type="number" placeholder="Prix"><input id="as" type="number" placeholder="Stock"><button class="btn" onclick="addP()">Ajouter ce calculateur</button></div>'+'<div class="adm"><b style="grid-column:1/-1">Mettre à jour le site</b><span class="mut" style="grid-column:1/-1">Après vos modifications, téléchargez le fichier index.html et remplacez-le sur votre hébergeur.</span><button class="btn" onclick="exportSite()">Télécharger le site (index.html)</button></div><div class="adm"><b style="grid-column:1/-1">Numéro WhatsApp des commandes</b><input id="ph" placeholder="ex. 213550123456" value="'+esc(S.phone||"")+'"><button class="btn" onclick="setPh()">Enregistrer</button></div><div class="adm"><b style="grid-column:1/-1">Ajouter une marque</b><input id="nb" placeholder="Nom de la marque"><input id="nc" type="color" value="#e8590c" style="height:38px"><button class="btn" onclick="addB()">Ajouter la marque</button></div><div class="adm"><b style="grid-column:1/-1">Ajouter une voiture</b><select id="vb">'+Object.keys(BR).map(function(b){return '<option>'+esc(b)+'</option>';}).join("")+'</select><input id="vm" placeholder="Modèle (ex. Clio V)"><button class="btn" onclick="addV()">Ajouter la voiture</button></div>';}
+function addB(){var n=document.getElementById("nb").value.trim();if(!n||BR[n])return;S.xb.push({name:n,color:document.getElementById("nc").value});applyX();save();S.brand=n;pub();admR();render();window.scrollTo(0,0);}
+function addV(){var b=document.getElementById("vb").value,m=document.getElementById("vm").value.trim();if(!m)return;S.xm.push({brand:b,model:m});applyX();save();S.brand=b;pub();admR();render();}
+function addP(){var m=document.getElementById("am").value.trim(),t=document.getElementById("at").value.trim();if(!m||!t)return;S.extra.push({id:"x"+Date.now(),brand:document.getElementById("ab").value,model:m,type:t,price:+document.getElementById("ap").value||0,stock:+document.getElementById("as").value||0});pub();render();}
+render();renderCart();
+</script>
+</body>
+</html>
